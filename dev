@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Development wrapper: every tool runs inside the podman container.
+set -euo pipefail
+cd "$(dirname "$0")"
+IMAGE=claude-usage-dev
+UUID=claude-usage@dmdamen.github.io
+
+run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
+
+case "${1:-}" in
+  build-image) podman build -t "$IMAGE" -f Containerfile . ;;
+  test)        run "$IMAGE" gjs -m test/run.js ;;
+  coverage)
+    rm -rf coverage
+    run "$IMAGE" bash -c '
+      set -e
+      gjs --coverage-prefix=/src/lib --coverage-output=coverage -m test/run.js
+      genhtml -q -o coverage/html coverage/coverage.lcov
+      test/check-coverage.sh coverage/coverage.lcov 95' ;;
+  smoke)
+    # Headless GNOME Shell in a container. SMOKE_LIVE=1 mounts your real
+    # credentials read-only so the extension queries the live API.
+    [ -n "$(podman images -q claude-usage-shell)" ] || podman build -t claude-usage-shell -f Containerfile.shell .
+    extra=()
+    [ "${SMOKE_LIVE:-}" = 1 ] && extra=(-v "$HOME/.claude/.credentials.json":/creds.json:ro,Z)
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT "${extra[@]}" claude-usage-shell test/smoke.sh ;;
+  schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
+  pack)
+    run "$IMAGE" bash -c "
+      set -e
+      glib-compile-schemas schemas/
+      rm -f $UUID.zip
+      zip -qr $UUID.zip metadata.json extension.js prefs.js stylesheet.css lib icons schemas
+      echo built $UUID.zip" ;;
+  capture-fixture)
+    # One-off: fetch the real usage response. The token is read inside the
+    # container and never printed.
+    run -v "$HOME/.claude/.credentials.json":/creds.json:ro,Z "$IMAGE" bash -c '
+      set -e
+      TOKEN=$(jq -r .claudeAiOauth.accessToken /creds.json)
+      curl -sS --fail-with-body https://api.anthropic.com/api/oauth/usage \
+        -H "Authorization: Bearer $TOKEN" \
+        -H "anthropic-beta: oauth-2025-04-20" \
+        -H "Content-Type: application/json" | jq . > test/fixtures/usage.json
+      echo saved test/fixtures/usage.json' ;;
+  *) echo "usage: ./dev {build-image|test|coverage|smoke|schemas|pack|capture-fixture}" >&2; exit 2 ;;
+esac

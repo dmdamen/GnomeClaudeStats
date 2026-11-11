@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.claude-usage" path="/org/gnome/shell/extensions/claude-usage/">
+    <key name="refresh-interval" type="u">
+      <default>300</default>
+      <range min="60" max="3600"/>
+      <summary>Refresh interval in seconds</summary>
+    </key>
+    <key name="warn-threshold" type="u">
+      <default>80</default>
+      <range min="1" max="100"/>
+      <summary>Percentage at which the indicator turns yellow</summary>
+    </key>
+    <key name="crit-threshold" type="u">
+      <default>95</default>
+      <range min="1" max="100"/>
+      <summary>Percentage at which the indicator turns red</summary>
+    </key>
+    <key name="show-countdown" type="b">
+      <default>false</default>
+      <summary>Show the time until the session resets in the top bar</summary>
+    </key>
+    <key name="credentials-path" type="s">
+      <default>''</default>
+      <summary>Path to Claude Code's credentials file (empty: ~/.claude/.credentials.json)</summary>
+    </key>
+  </schema>
+</schemalist>
