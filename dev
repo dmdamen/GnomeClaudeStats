@@ -25,10 +25,13 @@ case "${1:-}" in
     [ "${SMOKE_LIVE:-}" = 1 ] && extra=(-v "$HOME/.claude/.credentials.json":/creds.json:ro,Z)
     podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT "${extra[@]}" claude-stats-shell test/smoke.sh ;;
   screenshots)
-    # Live-data screenshots of the menu and prefs window for the README.
+    # Live-data screenshots of the menu and prefs window for the README. --privileged: the
+    # shell's PNG encoder (glycin) sandboxes itself with bwrap, which the default container
+    # confinement blocks (it then writes empty files).
+    [ -n "$(podman images -q claude-stats-shell)" ] || podman build -t claude-stats-shell -f Containerfile.shell .
     mkdir -p screenshots
-    podman run --rm -v "$PWD":/src:Z,ro -v "$PWD/screenshots":/out:Z \
-      -v "$HOME/.claude/.credentials.json":/creds.json:ro,Z \
+    podman run --rm --privileged -v "$PWD":/src:ro -v "$PWD/screenshots":/out \
+      -v "$HOME/.claude/.credentials.json":/creds.json:ro \
       -e SCREENSHOT_DIR=/out -e TZ="$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" \
       claude-stats-shell test/smoke.sh ;;
   schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
