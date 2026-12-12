@@ -2,6 +2,7 @@
     "name": "Claude Stats",
     "description": "Shows your Claude subscription usage limits (session and weekly) in the top bar",
     "uuid": "claude-stats@dmdamen.github.io",
+    "url": "https://github.com/dmdamen/ClaudeStats",
     "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
     "version": 1,
     "settings-schema": "org.gnome.shell.extensions.claude-stats"
