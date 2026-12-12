@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs inside the claude-stats-shell container: starts a headless GNOME Shell,
+# Runs inside the gnome-ext-claude-stats-shell container: starts a headless GNOME Shell,
 # loads the extension and checks it renders without errors.
 set -euo pipefail
-UUID=claude-stats@dmdamen.github.io
+UUID=gnome-claude-stats@dmdamen.github.io
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/xdg
 mkdir -p "$HOME" && mkdir -m 700 -p "$XDG_RUNTIME_DIR"
 EXT="$HOME/.local/share/gnome-shell/extensions/$UUID"
