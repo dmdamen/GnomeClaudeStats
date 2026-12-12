@@ -40,7 +40,7 @@ describe('UsageClient', () => {
     it('sends the token and beta header, and normalizes the response', async () => {
         handler = respond(200, JSON.stringify(loadFixture('usage.json')));
         const u = await client.fetchUsage('secret');
-        expect(seen).toEqual({method: 'GET', auth: 'Bearer secret', beta: 'oauth-2025-04-20', ua: 'claude-usage-gnome-extension'});
+        expect(seen).toEqual({method: 'GET', auth: 'Bearer secret', beta: 'oauth-2025-04-20', ua: 'claude-stats-gnome-extension'});
         expect(u.session.percent).toBe(10);
     });
 

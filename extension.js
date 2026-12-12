@@ -23,8 +23,8 @@ const TICK_SECONDS = 30;
 
 function setSeverity(actor, sev) {
     for (const s of SEVERITIES)
-        actor.remove_style_class_name(`claude-usage-${s}`);
-    actor.add_style_class_name(`claude-usage-${sev}`);
+        actor.remove_style_class_name(`claude-stats-${s}`);
+    actor.add_style_class_name(`claude-stats-${sev}`);
 }
 
 // GNOME 48 replaced St.BoxLayout:vertical with :orientation (51 removed it).
@@ -41,16 +41,16 @@ const LimitRow = GObject.registerClass(
 class LimitRow extends PopupMenu.PopupBaseMenuItem {
     _init() {
         super._init({reactive: false, can_focus: false});
-        const box = vbox({x_expand: true, style_class: 'claude-usage-row'});
+        const box = vbox({x_expand: true, style_class: 'claude-stats-row'});
         const header = new St.BoxLayout({x_expand: true});
-        this._title = new St.Label({style_class: 'claude-usage-row-title', x_expand: true});
+        this._title = new St.Label({style_class: 'claude-stats-row-title', x_expand: true});
         this._value = new St.Label();
         header.add_child(this._title);
         header.add_child(this._value);
-        const trough = new St.Widget({style_class: 'claude-usage-trough'});
-        this._fill = new St.Widget({style_class: 'claude-usage-fill'});
+        const trough = new St.Widget({style_class: 'claude-stats-trough'});
+        this._fill = new St.Widget({style_class: 'claude-stats-fill'});
         trough.add_child(this._fill);
-        this._reset = new St.Label({style_class: 'claude-usage-row-reset'});
+        this._reset = new St.Label({style_class: 'claude-stats-row-reset'});
         box.add_child(header);
         box.add_child(trough);
         box.add_child(this._reset);
@@ -70,14 +70,14 @@ class LimitRow extends PopupMenu.PopupBaseMenuItem {
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(ext, {onRefresh, onOpen}) {
-        super._init(0.5, 'Claude Usage');
+        super._init(0.5, 'Claude Stats');
 
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         box.add_child(new St.Icon({
-            gicon: Gio.FileIcon.new(Gio.File.new_for_path(`${ext.path}/icons/claude-usage-symbolic.svg`)),
+            gicon: Gio.FileIcon.new(Gio.File.new_for_path(`${ext.path}/icons/claude-stats-symbolic.svg`)),
             style_class: 'system-status-icon',
         }));
-        this._label = new St.Label({text: '—', y_align: Clutter.ActorAlign.CENTER, style_class: 'claude-usage-label'});
+        this._label = new St.Label({text: '—', y_align: Clutter.ActorAlign.CENTER, style_class: 'claude-stats-label'});
         box.add_child(this._label);
         this.add_child(box);
 
@@ -87,14 +87,14 @@ class Indicator extends PanelMenu.Button {
 
         this._extra = new PopupMenu.PopupMenuItem('', {reactive: false});
         this._status = new PopupMenu.PopupMenuItem('', {reactive: false});
-        this._status.label.add_style_class_name('claude-usage-status');
+        this._status.label.add_style_class_name('claude-stats-status');
         this._status.label.clutter_text.line_wrap = true;
         this.menu.addMenuItem(this._extra);
         this.menu.addMenuItem(this._status);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._footer = new PopupMenu.PopupMenuItem('', {reactive: false});
-        this._footer.label.add_style_class_name('claude-usage-footer');
+        this._footer.label.add_style_class_name('claude-stats-footer');
         this.menu.addMenuItem(this._footer);
         this.menu.addAction('Refresh now', onRefresh);
         this.menu.addAction('Settings', () => ext.openPreferences());

@@ -1,5 +1,5 @@
 # Headless GNOME Shell for smoke-testing the extension (see ./dev smoke).
-FROM localhost/claude-usage-dev
+FROM localhost/claude-stats-dev
 RUN dnf install -y --setopt=install_weak_deps=False \
         gnome-shell dconf mesa-dri-drivers dbus-daemon python3-dbusmock \
     && dnf clean all

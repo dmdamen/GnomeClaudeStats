@@ -2,8 +2,8 @@
 # Development wrapper: every tool runs inside the podman container.
 set -euo pipefail
 cd "$(dirname "$0")"
-IMAGE=claude-usage-dev
-UUID=claude-usage@dmdamen.github.io
+IMAGE=claude-stats-dev
+UUID=claude-stats@dmdamen.github.io
 
 run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
@@ -20,10 +20,10 @@ case "${1:-}" in
   smoke)
     # Headless GNOME Shell in a container. SMOKE_LIVE=1 mounts your real
     # credentials read-only so the extension queries the live API.
-    [ -n "$(podman images -q claude-usage-shell)" ] || podman build -t claude-usage-shell -f Containerfile.shell .
+    [ -n "$(podman images -q claude-stats-shell)" ] || podman build -t claude-stats-shell -f Containerfile.shell .
     extra=()
     [ "${SMOKE_LIVE:-}" = 1 ] && extra=(-v "$HOME/.claude/.credentials.json":/creds.json:ro,Z)
-    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT "${extra[@]}" claude-usage-shell test/smoke.sh ;;
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT "${extra[@]}" claude-stats-shell test/smoke.sh ;;
   schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
   pack)
     run "$IMAGE" bash -c "

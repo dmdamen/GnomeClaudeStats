@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.claude-usage" path="/org/gnome/shell/extensions/claude-usage/">
+  <schema id="org.gnome.shell.extensions.claude-stats" path="/org/gnome/shell/extensions/claude-stats/">
     <key name="refresh-interval" type="u">
       <default>300</default>
       <range min="60" max="3600"/>

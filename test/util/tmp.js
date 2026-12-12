@@ -1,7 +1,7 @@
 import GLib from 'gi://GLib';
 
 export function makeTempDir() {
-    return GLib.dir_make_tmp('claude-usage-XXXXXX');
+    return GLib.dir_make_tmp('claude-stats-XXXXXX');
 }
 
 export function writeFile(dir, name, content) {

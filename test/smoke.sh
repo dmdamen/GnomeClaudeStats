@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Runs inside the claude-usage-shell container: starts a headless GNOME Shell,
+# Runs inside the claude-stats-shell container: starts a headless GNOME Shell,
 # loads the extension and checks it renders without errors.
 set -euo pipefail
-UUID=claude-usage@dmdamen.github.io
+UUID=claude-stats@dmdamen.github.io
 export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/xdg
 mkdir -p "$HOME" && mkdir -m 700 -p "$XDG_RUNTIME_DIR"
 EXT="$HOME/.local/share/gnome-shell/extensions/$UUID"
@@ -42,5 +42,5 @@ gnome-extensions disable "$UUID"; sleep 1
 echo "after disable: $(ev "String(Main.panel.statusArea[\"$UUID\"])")"
 kill $SHELL_PID 2>/dev/null; wait $SHELL_PID 2>/dev/null || true
 echo "--- extension-related log lines ---"
-grep -B3 -A12 -E "claude-usage|JS ERROR" /tmp/shell.log | grep -vE "dbus-daemon|dbusmock" || echo "(none)"
+grep -B3 -A12 -E "claude-stats|JS ERROR" /tmp/shell.log | grep -vE "dbus-daemon|dbusmock" || echo "(none)"
 '

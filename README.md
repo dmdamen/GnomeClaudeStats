@@ -1,4 +1,4 @@
-# Claude Usage — GNOME Shell extension
+# Claude Stats — GNOME Shell extension
 
 Shows your Claude subscription limits in the top bar: the 5-hour session percentage on the panel, and every limit (session, weekly, per-model weekly, extra usage) with reset times in the dropdown.
 
@@ -12,7 +12,7 @@ It reads the OAuth token Claude Code stores in `~/.claude/.credentials.json` and
 ./dev coverage         # tests + coverage gate (>= 95% of lib/), HTML in coverage/html
 ./dev smoke            # load it in a headless GNOME Shell in a container (SMOKE_LIVE=1: real API)
 ./dev schemas          # compile GSettings schemas
-./dev pack             # build claude-usage@dmdamen.github.io.zip
+./dev pack             # build claude-stats@dmdamen.github.io.zip
 ./dev capture-fixture  # refresh test/fixtures/usage.json from the live API
 ```
 
@@ -22,7 +22,7 @@ All logic lives in `lib/` and is unit tested under gjs. `extension.js` and `pref
 
 ```sh
 ./dev schemas
-ln -s "$PWD" ~/.local/share/gnome-shell/extensions/claude-usage@dmdamen.github.io
+ln -s "$PWD" ~/.local/share/gnome-shell/extensions/claude-stats@dmdamen.github.io
 # log out and back in (Wayland), then:
-gnome-extensions enable claude-usage@dmdamen.github.io
+gnome-extensions enable claude-stats@dmdamen.github.io
 ```

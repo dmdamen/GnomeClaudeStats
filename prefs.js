@@ -17,7 +17,7 @@ function spinRow(settings, key, title, subtitle, lower, upper, step) {
 export default class ClaudeUsagePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        const page = new Adw.PreferencesPage({title: 'Claude Usage'});
+        const page = new Adw.PreferencesPage({title: 'Claude Stats'});
         window.add(page);
 
         const general = new Adw.PreferencesGroup({title: 'General'});
