@@ -24,6 +24,13 @@ case "${1:-}" in
     extra=()
     [ "${SMOKE_LIVE:-}" = 1 ] && extra=(-v "$HOME/.claude/.credentials.json":/creds.json:ro,Z)
     podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT "${extra[@]}" claude-stats-shell test/smoke.sh ;;
+  screenshots)
+    # Live-data screenshots of the menu and prefs window for the README.
+    mkdir -p screenshots
+    podman run --rm -v "$PWD":/src:Z,ro -v "$PWD/screenshots":/out:Z \
+      -v "$HOME/.claude/.credentials.json":/creds.json:ro,Z \
+      -e SCREENSHOT_DIR=/out -e TZ="$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)" \
+      claude-stats-shell test/smoke.sh ;;
   schemas)     run "$IMAGE" glib-compile-schemas schemas/ ;;
   pack)
     run "$IMAGE" bash -c "
@@ -43,5 +50,5 @@ case "${1:-}" in
         -H "anthropic-beta: oauth-2025-04-20" \
         -H "Content-Type: application/json" | jq . > test/fixtures/usage.json
       echo saved test/fixtures/usage.json' ;;
-  *) echo "usage: ./dev {build-image|test|coverage|smoke|schemas|pack|capture-fixture}" >&2; exit 2 ;;
+  *) echo "usage: ./dev {build-image|test|coverage|smoke|screenshots|schemas|pack|capture-fixture}" >&2; exit 2 ;;
 esac
