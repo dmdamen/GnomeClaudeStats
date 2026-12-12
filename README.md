@@ -31,3 +31,7 @@ ln -s "$PWD" ~/.local/share/gnome-shell/extensions/gnome-claude-stats@dmdamen.gi
 # log out and back in (Wayland), then:
 gnome-extensions enable gnome-claude-stats@dmdamen.github.io
 ```
+
+## License
+
+GPL-2.0-only. See [LICENSE](LICENSE).
