@@ -14,6 +14,9 @@ It reads the OAuth token Claude Code stores in `~/.claude/.credentials.json` and
 ./dev build-image      # once
 ./dev test             # run the test suite
 ./dev coverage         # tests + coverage gate (>= 95% of lib/), HTML in coverage/html
+./dev lint             # ESLint (GNOME Shell code style)
+./dev mutants          # mutation testing of lib/ (Stryker); --diff for changes since HEAD
+./dev check            # lint + coverage + mutants --diff: run before every commit
 ./dev smoke            # load it in a headless GNOME Shell in a container (SMOKE_LIVE=1: real API)
 ./dev screenshots      # regenerate screenshots/ from the live API (runs --privileged)
 ./dev schemas          # compile GSettings schemas

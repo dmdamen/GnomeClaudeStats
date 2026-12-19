@@ -49,7 +49,8 @@ describe('buildViewModel', () => {
     });
 
     it('shows extra usage without amounts', () => {
-        const vm = buildViewModel({...ok, data: {...data, extra: {percent: null, used: null, limit: null, currency: null}}}, opts);
+        const extra = {percent: null, used: null, limit: null, currency: null};
+        const vm = buildViewModel({...ok, data: {...data, extra}}, opts);
         expect(vm.extraText).toBe('Extra usage: enabled');
     });
 

@@ -7,6 +7,34 @@ UUID=gnome-claude-stats@dmdamen.github.io
 
 run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
+lint() { run "$IMAGE" /node_modules/.bin/eslint .; }
+
+# Stryker plants one small bug at a time in lib/ and fails when the tests still pass:
+# every surviving mutant is code no test guards. Timeouts count as caught.
+# mutants [FILE...] runs all of them (or just FILE...); mutants --diff only the lines
+# changed since HEAD (part of ./dev check).
+mutants() {
+    local args=()
+    if [[ ${1:-} == --diff ]]; then
+        local ranges
+        ranges=$({ git diff -U0 HEAD -- 'lib/*.js'
+                   git ls-files --others --exclude-standard -- 'lib/*.js' | while read -r f; do
+                       git diff -U0 --no-index /dev/null "$f" || true
+                   done; } | awk '
+            /^\+\+\+ b\// { file = substr($0, 7) }
+            /^@@/ {
+                split($3, a, ","); first = substr(a[1], 2); n = (a[2] == "" ? 1 : a[2])
+                if (n > 0) { printf "%s%s:%d-%d", sep, file, first, first + n - 1; sep = "," }
+            }')
+        if [[ -z $ranges ]]; then echo "mutants: no changes in lib since HEAD"; return; fi
+        args=(--mutate "$ranges")
+    elif (($#)); then
+        local IFS=,; args=(--mutate "$*")
+    fi
+    run "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
+}
+
+
 case "${1:-}" in
   build-image) podman build -t "$IMAGE" -f Containerfile . ;;
   test)        run "$IMAGE" gjs -m test/run.js ;;
@@ -53,5 +81,8 @@ case "${1:-}" in
         -H "anthropic-beta: oauth-2025-04-20" \
         -H "Content-Type: application/json" | jq . > test/fixtures/usage.json
       echo saved test/fixtures/usage.json' ;;
-  *) echo "usage: ./dev {build-image|test|coverage|smoke|screenshots|schemas|pack|capture-fixture}" >&2; exit 2 ;;
+  lint)        lint ;;
+  mutants)     shift; mutants "$@" ;;
+  check)       lint && "$0" coverage && mutants --diff ;;
+  *) echo "usage: ./dev {build-image|test|coverage|lint|mutants [--diff|FILE...]|check|smoke|screenshots|schemas|pack|capture-fixture}" >&2; exit 2 ;;
 esac
