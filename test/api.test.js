@@ -14,7 +14,8 @@ describe('UsageClient', () => {
         server = new Soup.Server();
         server.add_handler('/api/oauth/usage', (_srv, msg) => {
             const h = msg.get_request_headers();
-            seen = {method: msg.get_method(), auth: h.get_one('Authorization'), beta: h.get_one('anthropic-beta'), ua: h.get_one('User-Agent')};
+            seen = {method: msg.get_method(), auth: h.get_one('Authorization'), beta: h.get_one('anthropic-beta'),
+                ua: h.get_one('User-Agent'), accept: h.get_one('Accept')};
             handler(msg);
         });
         server.listen_local(0, Soup.ServerListenOptions.IPV4_ONLY);
@@ -40,7 +41,8 @@ describe('UsageClient', () => {
     it('sends the token and beta header, and normalizes the response', async () => {
         handler = respond(200, JSON.stringify(loadFixture('usage.json')));
         const u = await client.fetchUsage('secret');
-        expect(seen).toEqual({method: 'GET', auth: 'Bearer secret', beta: 'oauth-2025-04-20', ua: 'claude-stats-gnome-extension'});
+        expect(seen).toEqual({method: 'GET', auth: 'Bearer secret', beta: 'oauth-2025-04-20',
+            ua: 'claude-stats-gnome-extension', accept: 'application/json'});
         expect(u.session.percent).toBe(10);
     });
 
@@ -74,7 +76,8 @@ describe('UsageClient', () => {
 
     it('maps invalid JSON to UsageFormatError', async () => {
         handler = respond(200, '<html>');
-        await expect(client.fetchUsage('t')).toReject(UsageFormatError);
+        const e = await expect(client.fetchUsage('t')).toReject(UsageFormatError);
+        expect(e.userMessage).toContain('JSON');
     });
 
     it('maps connection failures to NetworkError', async () => {
@@ -84,6 +87,23 @@ describe('UsageClient', () => {
         } finally {
             dead.destroy();
         }
+    });
+
+    it('destroy aborts a request in flight', async () => {
+        handler = msg => server.pause_message(msg);
+        const other = new UsageClient({baseUrl, timeout: 30});
+        const p = other.fetchUsage('t');
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
+            other.destroy();
+            return GLib.SOURCE_REMOVE;
+        });
+        let failed = false;
+        try {
+            await p;
+        } catch {
+            failed = true;
+        }
+        expect(failed).toBeTruthy();
     });
 
     it('propagates cancellation unchanged', async () => {

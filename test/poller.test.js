@@ -71,6 +71,19 @@ describe('Poller', () => {
         calls = [];
     });
 
+    it('starts idle and empty', () => {
+        expect(make().state).toEqual({data: null, error: null, updatedAt: null, loading: false});
+    });
+
+    it('stamps updates with the real clock by default', async () => {
+        results.push({v: 1});
+        const before = Date.now();
+        poller = new Poller({fetch: () => Promise.resolve(results.shift()), onUpdate: () => {}, interval: 300, timer});
+        await poller.start();
+        expect(poller.state.updatedAt instanceof Date).toBeTruthy();
+        expect(poller.state.updatedAt.getTime() >= before).toBeTruthy();
+    });
+
     it('fetches on start and schedules the next poll', async () => {
         results.push({v: 1});
         poller = make();
@@ -98,6 +111,7 @@ describe('Poller', () => {
         await poller.refresh();
         expect(poller.state.data).toEqual({v: 1});
         expect(poller.state.error).toBe(err);
+        expect(poller.state.loading).toBeFalsy();
         expect(timer.only.seconds).toBe(300);
     });
 
@@ -129,6 +143,15 @@ describe('Poller', () => {
         await poller.refreshIfStale();
         expect(calls.length).toBe(1);
         clock = new Date(clock.getTime() + 2e3);
+        await poller.refreshIfStale();
+        expect(calls.length).toBe(2);
+    });
+
+    it('refreshIfStale treats exactly one minute as stale', async () => {
+        results.push({v: 1}, {v: 2});
+        poller = make();
+        await poller.start();
+        clock = new Date(clock.getTime() + 60e3);
         await poller.refreshIfStale();
         expect(calls.length).toBe(2);
     });
@@ -206,20 +229,50 @@ describe('Poller', () => {
         expect(timer.only.seconds).toBe(300);
     });
 
-    it('survives onUpdate exceptions with the default logger', async () => {
-        results.push({v: 1});
-        poller = make({onUpdate: s => {
-            if (s.data)
-                throw new Error('expected test error (logged by default logger)');
-        }});
+    it('logs onUpdate exceptions to the console by default', async () => {
+        const script = GLib.build_filenamev([GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]),
+            'default-logger.js']);
+        const proc = Gio.Subprocess.new(['gjs', '-m', script],
+            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+        const [stdout, stderr] = await new Promise((resolve, reject) =>
+            proc.communicate_utf8_async(null, null, (p, res) => {
+                try {
+                    resolve(p.communicate_utf8_finish(res).slice(1));
+                } catch (e) {
+                    reject(e);
+                }
+            }));
+        expect(proc.get_successful()).toBeTruthy();
+        expect(stdout.trim()).toBe('{"error":null}');
+        expect(stderr).toContain('claude-stats: update failed: Error: render failed');
+    });
+
+    it('can be destroyed before it starts', () => {
+        poller = make();
+        poller.destroy();
+        expect(timer.pending.size).toBe(0);
+    });
+
+    it('never removes a timer it does not have', async () => {
+        const removed = [];
+        const remove = timer.remove.bind(timer);
+        timer.remove = id => {
+            removed.push(id);
+            remove(id);
+        };
+        results.push({v: 1}, {v: 2});
+        poller = make();
         await poller.start();
-        expect(poller.state.error).toBeNull();
+        await poller.refresh();
+        expect(removed.includes(0)).toBeFalsy();
+        expect(removed.length).toBe(1);
     });
 
     it('destroy cancels the timer and in-flight request and stops updates', async () => {
         const d = deferred();
-        let cancellable;
+        let cancellable, fetches = 0;
         poller = make({fetch: c => {
+            fetches++;
             cancellable = c;
             return d.promise;
         }});
@@ -233,6 +286,7 @@ describe('Poller', () => {
         expect(timer.pending.size).toBe(0);
         await poller.refresh();
         expect(updates.length).toBe(before);
+        expect(fetches).toBe(1);
     });
 });
 

@@ -39,6 +39,16 @@ describe('normalizeUsage fallbacks', () => {
         expect(u.limits.length).toBe(1);
     });
 
+    it('reads the legacy Sonnet limit', () => {
+        const u = normalizeUsage({seven_day_sonnet: {utilization: 4, resets_at: null}});
+        expect(u.limits.map(l => [l.key, l.label, l.percent])).toEqual([['weekly_sonnet', 'Weekly (Sonnet)', 4]]);
+    });
+
+    it('labels a scope without model or surface as scoped', () => {
+        const u = normalizeUsage({limits: [{kind: 'weekly_scoped', percent: 1, resets_at: null, scope: {model: null}}]});
+        expect(u.limits[0].label).toBe('Weekly (scoped)');
+    });
+
     it('labels unknown kinds from the kind name', () => {
         const u = normalizeUsage({limits: [{kind: 'monthly_thing', percent: 5, resets_at: null}]});
         expect(u.limits[0].label).toBe('Monthly thing');
@@ -65,13 +75,22 @@ describe('normalizeUsage fallbacks', () => {
         expect(u.extra).toEqual({percent: 25, used: 500, limit: 2000, currency: 'USD'});
     });
 
+    const message = data => {
+        try {
+            normalizeUsage(data);
+        } catch (e) {
+            return e.userMessage;
+        }
+        return null;
+    };
+
     it('rejects non-objects', () => {
         expect(() => normalizeUsage(null)).toThrow(UsageFormatError);
-        expect(() => normalizeUsage('x')).toThrow(UsageFormatError);
+        expect(message('x')).toBe('Unexpected usage response: not an object');
     });
 
     it('rejects responses without any limits', () =>
-        expect(() => normalizeUsage({foo: 1})).toThrow(UsageFormatError));
+        expect(message({foo: 1})).toBe('Unexpected usage response: no limits'));
 });
 
 describe('UsageFormatError', () => {

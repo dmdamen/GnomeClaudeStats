@@ -8,6 +8,7 @@ describe('severity', () => {
     it('is crit at the crit threshold', () => expect(severity(95, t)).toBe('crit'));
     it('is crit above 100', () => expect(severity(120, t)).toBe('crit'));
     it('is unknown for null', () => expect(severity(null, t)).toBe('unknown'));
+    it('is unknown for undefined', () => expect(severity(undefined, t)).toBe('unknown'));
 });
 
 describe('formatDuration', () => {
@@ -16,7 +17,11 @@ describe('formatDuration', () => {
     it('shows whole hours without minutes', () => expect(formatDuration(2 * 3600e3)).toBe('2h'));
     it('shows minutes only', () => expect(formatDuration(5 * 60e3)).toBe('5m'));
     it('shows <1m for under a minute', () => expect(formatDuration(30e3)).toBe('<1m'));
-    it('shows now for zero or negative', () => expect(formatDuration(-5)).toBe('now'));
+    it('shows now for zero or negative', () => {
+        expect(formatDuration(-5)).toBe('now');
+        expect(formatDuration(0)).toBe('now');
+    });
+    it('shows 1m at exactly a minute', () => expect(formatDuration(60e3)).toBe('1m'));
     it('shows compact form', () => expect(formatDuration(2 * 3600e3 + 14 * 60e3, {compact: true})).toBe('2h'));
     it('compact days', () => expect(formatDuration(3 * 24 * 3600e3 + 3600e3, {compact: true})).toBe('3d'));
     it('compact minutes', () => expect(formatDuration(14 * 60e3, {compact: true})).toBe('14m'));
@@ -29,6 +34,10 @@ describe('formatResetTime', () => {
         expect(formatResetTime(new Date('2026-11-11T13:00:00Z'), now)).toBe('13:00'));
     it('shows weekday and time when within a week', () =>
         expect(formatResetTime(new Date('2026-11-15T01:00:00Z'), now)).toBe('Sun 01:00'));
+    it('shows the date for the same day next year', () =>
+        expect(formatResetTime(new Date('2027-11-11T13:00:00Z'), now)).toBe('11 Nov 13:00'));
+    it('shows the date at exactly a week', () =>
+        expect(formatResetTime(new Date('2026-11-18T10:00:00Z'), now)).toBe('18 Nov 10:00'));
     it('shows date when further out', () =>
         expect(formatResetTime(new Date('2026-12-01T09:30:00Z'), now)).toBe('1 Dec 09:30'));
 });

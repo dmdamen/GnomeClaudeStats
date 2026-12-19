@@ -12,6 +12,10 @@ const ok = {data, error: null, updatedAt: new Date('2026-11-11T09:58:00Z'), load
 describe('planLabel', () => {
     it('capitalizes the subscription type', () => expect(planLabel({subscriptionType: 'pro', rateLimitTier: 'default_claude_ai'})).toBe('Pro'));
     it('appends a max multiplier', () => expect(planLabel({subscriptionType: 'max', rateLimitTier: 'default_claude_max_20x'})).toBe('Max (20x)'));
+    it('shows no multiplier without a tier or a trailing multiplier', () => {
+        expect(planLabel({subscriptionType: 'pro'})).toBe('Pro');
+        expect(planLabel({subscriptionType: 'max', rateLimitTier: 'default_claude_max_5x_beta'})).toBe('Max');
+    });
     it('handles missing info', () => {
         expect(planLabel(null)).toBeNull();
         expect(planLabel({subscriptionType: null, rateLimitTier: null})).toBeNull();
@@ -52,6 +56,16 @@ describe('buildViewModel', () => {
         const extra = {percent: null, used: null, limit: null, currency: null};
         const vm = buildViewModel({...ok, data: {...data, extra}}, opts);
         expect(vm.extraText).toBe('Extra usage: enabled');
+    });
+
+    it('shows extra usage without a percent field', () => {
+        const extra = {used: null, limit: null, currency: null};
+        expect(buildViewModel({...ok, data: {...data, extra}}, opts).extraText).toBe('Extra usage: enabled');
+    });
+
+    it('says one minute ago at exactly a minute', () => {
+        const vm = buildViewModel({...ok, updatedAt: new Date(now.getTime() - 60e3)}, opts);
+        expect(vm.footer).toBe('Pro · Updated 1m ago');
     });
 
     it('has no extra text when disabled', () => expect(buildViewModel(ok, opts).extraText).toBeNull());

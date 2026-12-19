@@ -48,8 +48,19 @@ describe('readCredentials', () => {
     it('fails with CredentialsMalformedError for invalid JSON', async () =>
         expect(readCredentials(writeFile(dir, 'c.json', '{oops'), {now})).toReject(CredentialsMalformedError));
 
-    it('fails with CredentialsMalformedError without a token', async () =>
-        expect(readCredentials(writeFile(dir, 'c.json', '{"claudeAiOauth":{}}'), {now})).toReject(CredentialsMalformedError));
+    it('fails with CredentialsMalformedError without a token', async () => {
+        const e = await expect(readCredentials(writeFile(dir, 'c.json', '{"claudeAiOauth":{}}'), {now}))
+            .toReject(CredentialsMalformedError);
+        expect(e.userMessage).toBe('Could not read Claude credentials: no access token');
+    });
+
+    it('fails with NoCredentialsError for a JSON null', async () =>
+        expect(readCredentials(writeFile(dir, 'c.json', 'null'), {now})).toReject(NoCredentialsError));
+
+    it('treats a token expiring right now as expired', async () => {
+        const v = {claudeAiOauth: {...valid.claudeAiOauth, expiresAt: now.getTime()}};
+        await expect(readCredentials(writeFile(dir, 'c.json', JSON.stringify(v)), {now})).toReject(TokenExpiredError);
+    });
 
     it('fails with TokenExpiredError when expired', async () => {
         const v = {claudeAiOauth: {...valid.claudeAiOauth, expiresAt: Date.parse('2026-11-11T09:59:59Z')}};
