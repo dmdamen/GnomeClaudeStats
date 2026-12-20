@@ -1,3 +1,5 @@
+/* The theme pads status icons 0 6px with a 0 4px margin; drop the side facing the label. */
+#panel .panel-button .system-status-icon.claude-stats-icon { padding-right: 0; margin-right: 0; }
 .claude-stats-label { padding-left: 4px; }
 .claude-stats-label.claude-stats-warn { color: #f8c146; }
 .claude-stats-label.claude-stats-crit { color: #ff6b6b; font-weight: bold; }

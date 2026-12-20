@@ -75,7 +75,7 @@ class Indicator extends PanelMenu.Button {
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         box.add_child(new St.Icon({
             gicon: Gio.FileIcon.new(Gio.File.new_for_path(`${ext.path}/icons/claude-stats-symbolic.svg`)),
-            style_class: 'system-status-icon',
+            style_class: 'system-status-icon claude-stats-icon',
         }));
         this._label = new St.Label({text: '—', y_align: Clutter.ActorAlign.CENTER, style_class: 'claude-stats-label'});
         box.add_child(this._label);
